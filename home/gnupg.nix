@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 {
   home.packages = with pkgs; [
@@ -57,9 +57,7 @@
       defaultCacheTtlSsh = 36000;
       maxCacheTtl = 1526400;
       maxCacheTtlSsh = 1526400;
-      pinentry = {
-        package = pkgs.pinentry_mac;
-      };
+      pinentry.package = lib.mkIf pkgs.stdenv.isDarwin pkgs.pinentry_mac;
     };
   };
 }

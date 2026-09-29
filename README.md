@@ -16,7 +16,25 @@ for sharing user-specific settings.
 
 ### Home manager
 
-1. Install [home-manager](https://github.com/nix-community/home-manager) without using module-based
-   install
-2. Download this repository
-3. Run `home-manager switch --flake path/to/nix-laggron`
+1. Install [nix](https://nixos.org) with flakes enabled
+2. Clone this repository to `~/nix-laggron`
+3. First install: `nix run home-manager/release-25.11 -- switch --flake ~/nix-laggron`
+4. Afterwards: `home-manager switch --flake ~/nix-laggron`
+
+home-manager picks the configuration named `$USER@$(hostname)`, falling back to `$USER`.
+Optionally, `ln -s ~/nix-laggron ~/.config/home-manager` lets a bare `home-manager switch` work.
+
+### Adding a machine
+
+Add an entry to `homeConfigurations` in `flake.nix`:
+
+```nix
+"username" = mkHome {
+  system = "x86_64-linux";
+  username = "username";
+  stateVersion = "25.11";  # the home-manager release first installed, never bump it
+};
+```
+
+Use a `"username@hostname"` key when the same username needs different settings on several
+machines.

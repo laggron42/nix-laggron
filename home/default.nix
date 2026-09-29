@@ -15,5 +15,6 @@
     ./vim.nix
     ./zsh.nix
     ./neovim.nix
+    ./claude.nix
   ];
 }

@@ -1,7 +1,7 @@
 { config, pkgs, lib, ... }:
 
 let
-  commonPlugins = (import ./vim.nix { inherit config pkgs; }).programs.vim.plugins;
+  commonPlugins = (import ./vim.nix { inherit config lib pkgs; }).config.programs.vim.plugins;
 in
 {
   home.packages = with pkgs; [

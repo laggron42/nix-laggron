@@ -1,12 +1,17 @@
-{ config, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 {
-  home.packages = with pkgs; [
-    nodejs
+  # coc.nvim needs node. Turn this off where node is installed by other means
+  # and a nix one would shadow it on PATH.
+  options.laggron.nodejs.enable = lib.mkEnableOption "nodejs from nixpkgs" // {
+    default = true;
+  };
+
+  config.home.packages = lib.optionals config.laggron.nodejs.enable [
+    pkgs.nodejs
   ];
 
-
-  programs.vim = {
+  config.programs.vim = {
     enable = true;
     defaultEditor = true;
     plugins = with pkgs.vimPlugins; [

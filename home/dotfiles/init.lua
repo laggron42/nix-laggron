@@ -23,11 +23,11 @@ vim.notify = require("notify")
 
 require('bufferline').setup()
 require('lualine').setup()
-require('nvim-treesitter.configs').setup {
-  highlight = {
-    enable = true;
-  }
-}
+-- require('nvim-treesitter.configs').setup {
+--   highlight = {
+--     enable = true;
+--   }
+-- }
 
 require('bufferline').setup {
   options = {

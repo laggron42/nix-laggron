@@ -7,7 +7,6 @@
   };
 
   news.display = "silent";
-  systemd.user.startServices = "legacy";
 
   imports = [
     ./gnupg.nix

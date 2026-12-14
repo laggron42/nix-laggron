@@ -54,6 +54,6 @@ in
     };
 
     extraConfig = builtins.readFile(dotfiles/vimrc);
-    extraLuaConfig = builtins.readFile(dotfiles/init.lua);
+    initLua = builtins.readFile(dotfiles/init.lua);
   };
 }

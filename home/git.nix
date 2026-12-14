@@ -68,14 +68,6 @@
           signingKey = "0x03BE32E52B95C97F";
         };
       }
-      {
-        condition = "hasconfig:remote.*.url:*github.com:DataDog/**";
-        contents.user = {
-          email = "auguste.charpentier@datadoghq.com";
-          name = "auguste.charpentier";
-          signingKey = "0x70DDC3225A46792A";
-        };
-      }
     ];
   };
 }

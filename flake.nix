@@ -10,7 +10,6 @@
   };
 
   outputs = { self, nixpkgs, home-manager, ... } @ inputs: let
-    inherit (self) outputs;
     systems = [
       "aarch64-linux"
       "x86_64-linux"
@@ -18,39 +17,40 @@
       "x86_64-darwin"
     ];
     forAllSystems = nixpkgs.lib.genAttrs systems;
-
-    # One home-manager configuration per machine
-    mkHome = { system, username, stateVersion }: let
-      pkgs = nixpkgs.legacyPackages.${system};
-    in home-manager.lib.homeManagerConfiguration {
-      inherit pkgs;
-      modules = [
-        ./home
-        {
-          home = {
-            inherit username stateVersion;
-            homeDirectory =
-              if pkgs.stdenv.isDarwin
-              then "/Users/${username}"
-              else "/home/${username}";
-          };
-        }
-      ];
-    };
   in {
     packages = forAllSystems (system: import ./pkgs nixpkgs.legacyPackages.${system});
 
+    # The shared home-manager configuration, for other flakes to build on
+    homeModules.default = ./home;
+
+    lib = {
+      # One home-manager configuration per machine. `modules` adds machine-specific
+      # modules on top of homeModules.default.
+      mkHome = { system, username, stateVersion, modules ? [], extraSpecialArgs ? {} }: let
+        pkgs = nixpkgs.legacyPackages.${system};
+      in home-manager.lib.homeManagerConfiguration {
+        inherit pkgs extraSpecialArgs;
+        modules = [
+          self.homeModules.default
+          {
+            home = {
+              inherit username stateVersion;
+              homeDirectory =
+                if pkgs.stdenv.isDarwin
+                then "/Users/${username}"
+                else "/home/${username}";
+            };
+          }
+        ] ++ modules;
+      };
+    };
+
     # `home-manager switch --flake .` picks "$USER@$(hostname)", then "$USER"
     homeConfigurations = {
-      "laggron" = mkHome {
+      "laggron" = self.lib.mkHome {
         system = "aarch64-darwin";
         username = "laggron";
         stateVersion = "24.11";
-      };
-      "auguste.charpentier" = mkHome {
-        system = "aarch64-darwin";
-        username = "auguste.charpentier";
-        stateVersion = "25.11";
       };
     };
   };

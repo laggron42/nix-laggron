@@ -1,16 +1,23 @@
 { config, lib, pkgs, ... }:
 
-{
-  home.packages = with pkgs; [
+let
+  cfg = config.laggron.gpg;
+in {
+  # Turn off where SSH must go through another agent (e.g. a forwarded one)
+  options.laggron.gpg.sshAgent = lib.mkEnableOption "gpg-agent as the SSH agent" // {
+    default = true;
+  };
+
+  config.home.packages = with pkgs; [
     yubikey-personalization
     yubikey-manager
   ];
 
-  home.sessionVariablesExtra = ''
+  config.home.sessionVariablesExtra = lib.mkIf cfg.sshAgent ''
     unset SSH_AUTH_SOCK
   '';
 
-  programs = {
+  config.programs = {
     ssh = {
       enable = true;
       package = pkgs.opensshWithKerberos;
@@ -37,11 +44,11 @@
     };
   };
 
-  services = {
+  config.services = {
     gpg-agent = {
       enable = true;
       verbose = true;
-      enableSshSupport = true;
+      enableSshSupport = cfg.sshAgent;
       enableExtraSocket = true;
       defaultCacheTtl = 36000;
       defaultCacheTtlSsh = 36000;

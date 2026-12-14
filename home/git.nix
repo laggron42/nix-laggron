@@ -1,13 +1,16 @@
 { config, pkgs, ... }:
 
 {
-  home.packages = with pkgs; [
-    gh
-  ];
-
   programs.diff-so-fancy = {
     enable = true;
     enableGitIntegration = true;
+  };
+
+  programs.gh = {
+    enable = true;
+    extensions = with pkgs; [
+      gh-stack
+    ];
   };
 
   programs.git = {

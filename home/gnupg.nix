@@ -22,10 +22,10 @@ in {
       enable = true;
       package = pkgs.opensshWithKerberos;
       enableDefaultConfig = false;
-      matchBlocks = {
+      settings = {
         "*" = {
-          forwardAgent = true;
-          addKeysToAgent = "no";
+          ForwardAgent = true;
+          AddKeysToAgent = "no";
         };
       };
     };
